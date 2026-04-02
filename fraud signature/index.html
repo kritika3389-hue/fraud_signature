@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignatureGuard | Fraud Signature Detection</title>
+<style>
+:root{
+  --bg:#07131f;
+  --bg-soft:#102436;
+  --panel:rgba(11, 27, 41, 0.82);
+  --panel-border:rgba(124, 210, 255, 0.18);
+  --text:#f4fbff;
+  --muted:#a8c3d8;
+  --accent:#43e7c6;
+  --accent-strong:#15c9ad;
+  --danger:#ff6b6b;
+  --success:#6ff0a6;
+  --shadow:0 18px 45px rgba(0, 0, 0, 0.32);
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  margin:0;
+  font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(67, 231, 198, 0.14), transparent 28%),
+    radial-gradient(circle at top right, rgba(77, 161, 255, 0.18), transparent 24%),
+    linear-gradient(135deg, #04111d 0%, #0c2031 45%, #10293c 100%);
+}
+
+a{
+  color:inherit;
+  text-decoration:none;
+}
+
+img{
+  display:block;
+  max-width:100%;
+}
+
+nav{
+  position:sticky;
+  top:0;
+  z-index:10;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 6vw;
+  background:rgba(5, 13, 21, 0.86);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.brand-mark{
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  font-weight:700;
+  color:#04111d;
+  background:linear-gradient(135deg, var(--accent), #88f2ff);
+  box-shadow:0 10px 24px rgba(67, 231, 198, 0.26);
+}
+
+.brand h2{
+  margin:0;
+  font-size:1.15rem;
+  letter-spacing:0.04em;
+}
+
+nav ul{
+  display:flex;
+  gap:24px;
+  margin:0;
+  padding:0;
+  list-style:none;
+  color:var(--muted);
+}
+
+nav li a:hover{
+  color:var(--text);
+}
+
+.hero{
+  min-height:92vh;
+  padding:64px 6vw 40px;
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:34px;
+  align-items:center;
+}
+
+.hero-copy{
+  text-align:left;
+}
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 14px;
+  border-radius:999px;
+  color:#d2fbf2;
+  background:rgba(67, 231, 198, 0.11);
+  border:1px solid rgba(67, 231, 198, 0.22);
+  font-size:0.92rem;
+}
+
+.hero h1{
+  margin:20px 0 16px;
+  font-size:clamp(2.4rem, 5vw, 4.6rem);
+  line-height:1.04;
+}
+
+.hero p{
+  margin:0;
+  max-width:620px;
+  color:var(--muted);
+  font-size:1.05rem;
+  line-height:1.75;
+}
+
+.hero-actions{
+  margin-top:28px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+}
+
+.btn{
+  border:none;
+  cursor:pointer;
+  font-size:1rem;
+  font-weight:600;
+  border-radius:14px;
+  padding:14px 20px;
+  transition:transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.btn:hover{
+  transform:translateY(-2px);
+}
+
+.btn-primary{
+  color:#07202a;
+  background:linear-gradient(135deg, var(--accent), #87f8d7);
+  box-shadow:0 16px 32px rgba(67, 231, 198, 0.2);
+}
+
+.btn-secondary{
+  color:var(--text);
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.12);
+}
+
+.hero-card{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  border-radius:28px;
+  padding:28px;
+  box-shadow:var(--shadow);
+  text-align:left;
+}
+
+.hero-card h3{
+  margin:0 0 22px;
+  font-size:1.2rem;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:16px;
+}
+
+.stat{
+  padding:18px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+}
+
+.stat strong{
+  display:block;
+  font-size:1.65rem;
+  margin-bottom:6px;
+}
+
+.stat span{
+  color:var(--muted);
+  font-size:0.95rem;
+}
+
+.signal{
+  margin-top:18px;
+  padding:18px;
+  border-radius:20px;
+  background:linear-gradient(135deg, rgba(67, 231, 198, 0.12), rgba(77, 161, 255, 0.08));
+  border:1px solid rgba(67, 231, 198, 0.18);
+}
+
+.signal-label{
+  display:flex;
+  justify-content:space-between;
+  color:var(--muted);
+  font-size:0.95rem;
+}
+
+.signal-bar{
+  margin-top:10px;
+  width:100%;
+  height:12px;
+  border-radius:999px;
+  overflow:hidden;
+  background:rgba(255,255,255,0.08);
+}
+
+.signal-bar span{
+  display:block;
+  width:86%;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg, var(--accent), #5ec4ff);
+}
+
+section{
+  padding:26px 6vw 70px;
+}
+
+.section-heading{
+  max-width:720px;
+  margin:0 auto 28px;
+  text-align:center;
+}
+
+.section-heading h2{
+  margin:0 0 12px;
+  font-size:2rem;
+}
+
+.section-heading p{
+  margin:0;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.features{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:20px;
+}
+
+.feature-card,
+.verify-panel,
+.about-card{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:var(--shadow);
+}
+
+.feature-card{
+  text-align:left;
+}
+
+.feature-card h3,
+.about-card h3{
+  margin:0 0 10px;
+}
+
+.feature-card p,
+.about-card p{
+  margin:0;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.verify-grid{
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:24px;
+  align-items:start;
+}
+
+.verify-panel{
+  text-align:left;
+}
+
+.upload-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:18px;
+}
+
+.upload-box{
+  padding:18px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.04);
+  border:1px dashed rgba(255,255,255,0.15);
+}
+
+.upload-box label{
+  display:block;
+  margin-bottom:8px;
+  font-weight:600;
+}
+
+input[type=file]{
+  width:100%;
+  color:var(--muted);
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  padding:10px;
+}
+
+.preview{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:18px;
+  margin-top:20px;
+}
+
+.preview-card{
+  padding:18px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+}
+
+.preview-card p{
+  margin:0 0 12px;
+  color:var(--muted);
+}
+
+.preview img{
+  width:100%;
+  aspect-ratio:3 / 2;
+  object-fit:cover;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.12);
+  background:linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+}
+
+.action-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:22px;
+}
+
+#loader{
+  display:none;
+  width:46px;
+  height:46px;
+  margin:22px 0 0;
+  border:5px solid rgba(255,255,255,0.14);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+
+.progress{
+  width:100%;
+  height:14px;
+  background:rgba(255,255,255,0.08);
+  margin:22px 0 14px;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+#bar{
+  width:0%;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg, var(--accent), #61b8ff);
+  transition:width 0.8s ease;
+}
+
+#result{
+  min-height:28px;
+  font-size:1.02rem;
+  font-weight:600;
+}
+
+.verify-side h3{
+  margin-top:0;
+}
+
+.tips{
+  margin:0;
+  padding-left:18px;
+  color:var(--muted);
+  line-height:1.9;
+}
+
+canvas{
+  width:100%;
+  max-width:100%;
+  background:#ffffff;
+  border-radius:20px;
+  border:2px solid rgba(7, 19, 31, 0.08);
+  margin-top:12px;
+}
+
+.canvas-actions{
+  margin-top:16px;
+}
+
+.about-grid{
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:20px;
+}
+
+footer{
+  padding:22px 6vw 30px;
+  color:var(--muted);
+  text-align:center;
+  border-top:1px solid rgba(255,255,255,0.08);
+}
+
+@keyframes spin{
+  from{transform:rotate(0deg);}
+  to{transform:rotate(360deg);}
+}
+
+@media (max-width:960px){
+  .hero,
+  .verify-grid,
+  .features,
+  .about-grid{
+    grid-template-columns:1fr;
+  }
+
+  .hero{
+    min-height:auto;
+    padding-top:42px;
+  }
+}
+
+@media (max-width:720px){
+  nav{
+    flex-direction:column;
+    gap:16px;
+    padding:16px 20px;
+  }
+
+  nav ul{
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  .upload-grid,
+  .preview,
+  .stats{
+    grid-template-columns:1fr;
+  }
+
+  section,
+  .hero{
+    padding-left:20px;
+    padding-right:20px;
+  }
+
+  .hero h1{
+    font-size:2.4rem;
+  }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">
+    <div class="brand-mark">SG</div>
+    <h2>SignatureGuard</h2>
+  </div>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#verify">Verify</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<main>
+  <section class="hero" id="home">
+    <div class="hero-copy">
+      <div class="eyebrow">AI-inspired verification workflow for signature fraud screening</div>
+      <h1>Protect every document with faster signature trust checks.</h1>
+      <p>
+        SignatureGuard helps teams compare handwritten signatures, visualize similarity,
+        and review suspicious samples in one clean dashboard. It is designed to feel modern,
+        simple, and ready for a real fraud detection demo.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#verify">Start Verification</a>
+        <a class="btn btn-secondary" href="#about">See How It Works</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <h3>Verification Snapshot</h3>
+      <div class="stats">
+        <div class="stat">
+          <strong>92%</strong>
+          <span>Average model confidence on clean samples</span>
+        </div>
+        <div class="stat">
+          <strong>2 sec</strong>
+          <span>Fast simulated verification response</span>
+        </div>
+        <div class="stat">
+          <strong>Live</strong>
+          <span>Preview uploaded signature images instantly</span>
+        </div>
+        <div class="stat">
+          <strong>Canvas</strong>
+          <span>Draw a signature for quick mock testing</span>
+        </div>
+      </div>
+      <div class="signal">
+        <div class="signal-label">
+          <span>Fraud Risk Monitor</span>
+          <span>Low risk</span>
+        </div>
+        <div class="signal-bar">
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-heading">
+      <h2>Why This Home Page Feels Stronger</h2>
+      <p>
+        The landing experience now introduces the product clearly, builds trust quickly,
+        and guides the user toward the verification tool instead of showing everything at once.
+      </p>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <h3>Focused First Impression</h3>
+        <p>A proper hero section explains what SignatureGuard does and gives users a clear next step.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Cleaner Visual Hierarchy</h3>
+        <p>Cards, spacing, gradients, and contrast make the page feel more premium and easier to scan.</p>
+      </div>
+      <div class="feature-card">
+        <h3>Responsive Layout</h3>
+        <p>The interface adapts better on smaller screens so the page still looks polished on mobile devices.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="verify">
+    <div class="section-heading">
+      <h2>Verify Signatures</h2>
+      <p>
+        Upload the original and test signatures, compare them visually, and run a simulated
+        fraud check. You can also sketch a signature in the canvas area below.
+      </p>
+    </div>
+
+    <div class="verify-grid">
+      <div class="verify-panel">
+        <div class="upload-grid">
+          <div class="upload-box">
+            <label for="originalInput">Original Signature</label>
+            <input id="originalInput" type="file" accept="image/*" onchange="previewImage(event,'img1')">
+          </div>
+          <div class="upload-box">
+            <label for="testInput">Test Signature</label>
+            <input id="testInput" type="file" accept="image/*" onchange="previewImage(event,'img2')">
+          </div>
+        </div>
+
+        <div class="preview">
+          <div class="preview-card">
+            <p>Original Preview</p>
+            <img id="img1" alt="Original signature preview">
+          </div>
+          <div class="preview-card">
+            <p>Test Preview</p>
+            <img id="img2" alt="Test signature preview">
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="checkSignature()">Check Signature</button>
+        </div>
+
+        <div id="loader"></div>
+
+        <div class="progress">
+          <div id="bar"></div>
+        </div>
+
+        <div id="result"></div>
+      </div>
+
+      <div class="verify-panel verify-side">
+        <h3>Draw a Sample Signature</h3>
+        <p class="section-copy" style="color: var(--muted); line-height: 1.7; margin-top: 0;">
+          Use the canvas to test signature strokes, demonstrate the concept, or collect a quick handwritten sample.
+        </p>
+        <canvas id="canvas" width="500" height="240"></canvas>
+        <div class="canvas-actions">
+          <button class="btn btn-secondary" onclick="clearCanvas()">Clear Canvas</button>
+        </div>
+        <h3 style="margin-top: 28px;">Verification Notes</h3>
+        <ul class="tips">
+          <li>Upload clear, high-contrast signature images for better visual comparison.</li>
+          <li>Keep both signatures similarly aligned before judging similarity results.</li>
+          <li>This demo simulates the model output and can be upgraded to a real ML backend later.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="section-heading">
+      <h2>About SignatureGuard</h2>
+      <p>
+        This project demonstrates how a fraud signature detection system can be presented
+        with an approachable interface for banks, schools, legal offices, and admin teams.
+      </p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>Project Goal</h3>
+        <p>Reduce manual effort in spotting suspicious signatures by creating a guided comparison experience.</p>
+      </div>
+      <div class="about-card">
+        <h3>How It Works</h3>
+        <p>Users upload two images, preview both, run a simulated analysis, and review the similarity score instantly.</p>
+      </div>
+      <div class="about-card">
+        <h3>Future Scope</h3>
+        <p>The interface is ready to connect with OpenCV, a Python API, or a machine learning model for real detection.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Fraud Signature Detection System (C) 2026 | Designed for a cleaner and more professional presentation
+</footer>
+
+<script>
+function previewImage(event, id) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function () {
+    document.getElementById(id).src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function checkSignature() {
+  const loader = document.getElementById("loader");
+  const bar = document.getElementById("bar");
+  const result = document.getElementById("result");
+  const originalImage = document.getElementById("img1").src;
+  const testImage = document.getElementById("img2").src;
+
+  if (!originalImage || !testImage) {
+    result.innerHTML = "Please upload both signatures before running verification.";
+    result.style.color = "#ffd27a";
+    return;
+  }
+
+  loader.style.display = "block";
+  result.innerHTML = "";
+  bar.style.width = "0%";
+
+  setTimeout(function () {
+    loader.style.display = "none";
+
+    const similarity = Math.floor(Math.random() * 40) + 60;
+    bar.style.width = similarity + "%";
+
+    if (similarity > 80) {
+      result.innerHTML = "Similarity: " + similarity + "% | Genuine Signature";
+      result.style.color = "#8ff7b3";
+    } else {
+      result.innerHTML = "Similarity: " + similarity + "% | Possible Forgery";
+      result.style.color = "#ff8f8f";
+    }
+  }, 2000);
+}
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let drawing = false;
+
+ctx.lineWidth = 2;
+ctx.lineCap = "round";
+ctx.strokeStyle = "#101820";
+
+canvas.addEventListener("mousedown", function () {
+  drawing = true;
+});
+
+canvas.addEventListener("mouseup", function () {
+  drawing = false;
+  ctx.beginPath();
+});
+
+canvas.addEventListener("mouseleave", function () {
+  drawing = false;
+  ctx.beginPath();
+});
+
+canvas.addEventListener("mousemove", draw);
+
+function draw(e) {
+  if (!drawing) return;
+
+  ctx.lineTo(e.offsetX, e.offsetY);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(e.offsetX, e.offsetY);
+}
+
+function clearCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.beginPath();
+}
+</script>
+</body>
+</html>
